@@ -11,3 +11,19 @@ class RoleEnum(str, enum.Enum):
     CONSULTANT = "consultant"
     SALES_EXECUTIVE = "sales_executive"
     AI_AGENT = "ai_agent"
+
+
+class GenderEnum(str, enum.Enum):
+    MALE = "male"
+    FEMALE = "female"
+    UNKNOWN = "unknown"
+
+
+class LeadStatusEnum(str, enum.Enum):
+    PENDING = "pending"           # uploaded, not called yet
+    CALLING = "calling"           # call in progress
+    INTERESTED = "interested"
+    NOT_INTERESTED = "not_interested"
+    MEETING_SCHEDULED = "meeting_scheduled"
+    DO_NOT_CALL = "do_not_call"   # customer asked not to be contacted
+    UNREACHABLE = "unreachable"   # call failed / no answer

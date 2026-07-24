@@ -6,6 +6,7 @@ from pathlib import Path
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
+from app.modules.leads.model import Lead  # noqa: F401
 
 from alembic import context
 

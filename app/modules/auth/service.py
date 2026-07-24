@@ -12,7 +12,6 @@ from app.core.security import hash_password, verify_password
 from app.modules.auth.model import User
 from app.modules.auth.repository import AuthRepository
 from app.modules.auth.schema import (
-    RegisterResponse,
     TokenResponse,
     UserLoginRequest,
     UserRegisterRequest,
@@ -43,18 +42,21 @@ class AuthService:
             expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         )
 
-    async def register(self, payload: UserRegisterRequest) -> RegisterResponse:
+    async def register(self, payload: UserRegisterRequest) -> UserResponse:
+        """
+        Creates the user only. Does NOT issue tokens — the person must
+        explicitly call /login afterwards to start a session.
+        """
         existing = await self.repository.get_user_by_email(payload.email)
         if existing is not None:
             raise EmailAlreadyRegisteredError()
 
         hashed = hash_password(payload.password)
         user = await self.repository.create_user(payload, hashed)
-        tokens = await self._issue_tokens(user)
         await self.db.commit()
 
         logger.info(f"New user registered: {mask_email(user.email)} (company_id={user.company_id})")
-        return RegisterResponse(user=UserResponse.model_validate(user), tokens=tokens)
+        return UserResponse.model_validate(user)
 
     async def login(self, payload: UserLoginRequest) -> TokenResponse:
         user = await self.repository.get_user_by_email(payload.email)
@@ -81,7 +83,6 @@ class AuthService:
         if user is None or not user.is_active:
             raise InvalidRefreshTokenError()
 
-        # Rotate: revoke the old refresh token, issue a brand new pair.
         await self.repository.revoke_refresh_token(token_hash)
         tokens = await self._issue_tokens(user)
         await self.db.commit()

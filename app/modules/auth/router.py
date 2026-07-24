@@ -8,7 +8,6 @@ from app.database.dependencies import get_db
 from app.modules.auth.model import User
 from app.modules.auth.schema import (
     RefreshTokenRequest,
-    RegisterResponse,
     TokenResponse,
     UserLoginRequest,
     UserRegisterRequest,
@@ -20,8 +19,9 @@ from app.modules.auth.service import AuthService
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
-@router.post("/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
-async def register(payload: UserRegisterRequest, db: AsyncSession = Depends(get_db)) -> RegisterResponse:
+@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+async def register(payload: UserRegisterRequest, db: AsyncSession = Depends(get_db)) -> UserResponse:
+    """Creates the account only. Call /login separately to get tokens."""
     return await AuthService(db).register(payload)
 
 

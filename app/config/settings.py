@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # --- App ---
-    APP_NAME: str = "AI Sales Agent"
+    APP_NAME: str = "AI Sales Agent SaaS"
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
     API_V1_PREFIX: str = "/api/v1"
@@ -27,6 +27,12 @@ class Settings(BaseSettings):
 
     # --- Password hashing ---
     BCRYPT_ROUNDS: int = 12
+
+    # --- LLM / AI (used by Sales Agent and future agents) ---
+    ANTHROPIC_API_KEY: str = ""
+    ANTHROPIC_MODEL: str = "claude-sonnet-4-5-20250929"
+    LLM_TEMPERATURE: float = 0.7
+    LLM_MAX_TOKENS: int = 500
 
 
 @lru_cache
